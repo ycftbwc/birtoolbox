@@ -24,33 +24,61 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 class ToolsProductivity {
-    // 1. Offline Notes (auto-save + copy + clear)
+    // 1. Offline Multi-Note Manager (create/edit/delete/search)
     static View notes(MainActivity a, LinearLayout body) {
-        LinearLayout c = MainActivity.card(a);
-        EditText et = MainActivity.input(a, "Write offline notes here (auto-saved)…");
-        et.setMinLines(14);
+        LinearLayout top = MainActivity.card(a);
+        EditText titleEt = MainActivity.input(a, "Note title");
+        EditText et = MainActivity.input(a, "Write offline note…");
+        et.setMinLines(5);
         et.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
-        et.setText(a.prefs("notes").getString("main", ""));
-        TextView stats = MainActivity.mono(a, "", 12, MainActivity.MUTED);
-        Runnable upd = () -> {
-            String s = et.getText().toString();
-            int words = s.trim().isEmpty() ? 0 : s.trim().split("\\s+").length;
-            stats.setText(s.length() + " chars · " + words + " words · saved locally");
-        };
-        et.addTextChangedListener(new MainActivity.SimpleWatcher(s -> {
-            a.prefs("notes").edit().putString("main", s).apply();
-            upd.run();
-        }));
-        upd.run();
-        LinearLayout r = MainActivity.row(a, 8);
+        LinearLayout r = MainActivity.row(a, 6);
+        Button save = MainActivity.btn(a, "Save Note", MainActivity.ACCENT, MainActivity.BG);
         Button copy = MainActivity.btn(a, "Copy", MainActivity.CARD2, MainActivity.TEXT);
-        Button clear = MainActivity.btn(a, "Clear", MainActivity.DANGER, MainActivity.TEXT);
-        copy.setOnClickListener(v -> copyText(a, et.getText().toString()));
-        clear.setOnClickListener(v -> et.setText(""));
+        Button clear = MainActivity.btn(a, "New", MainActivity.CARD2, MainActivity.TEXT);
+        r.addView(save, MainActivity.weight(1.2f));
         r.addView(copy, MainActivity.weight(1));
-        r.addView(clear, MainActivity.weight(1));
-        c.addView(stats); c.addView(et); c.addView(r);
-        body.addView(c);
+        r.addView(clear, MainActivity.weight(0.8f));
+        top.addView(titleEt); top.addView(et); top.addView(r);
+        body.addView(top);
+
+        LinearLayout list = MainActivity.col(a, 6);
+        body.addView(list);
+
+        final String[] editKey = {null};
+        final Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            list.removeAllViews();
+            java.util.Map<String, ?> all = a.prefs("notes_v2").getAll();
+            if (all.isEmpty()) { list.addView(MainActivity.tv(a, "No saved notes yet.", 13, MainActivity.MUTED, false)); return; }
+            for (String k : all.keySet()) {
+                String val = String.valueOf(all.get(k));
+                String[] parts = val.split("\n", 2);
+                String t = parts[0], b = parts.length > 1 ? parts[1] : "";
+                LinearLayout card = MainActivity.card(a);
+                card.addView(MainActivity.tv(a, t.isEmpty() ? "Untitled" : t, 15, MainActivity.TEXT, true));
+                card.addView(MainActivity.tv(a, b.length() > 100 ? b.substring(0, 100) + "…" : b, 13, MainActivity.MUTED, false));
+                LinearLayout br = MainActivity.row(a, 6);
+                Button ed = MainActivity.btn(a, "Open", MainActivity.CARD2, MainActivity.ACCENT);
+                Button del = MainActivity.btn(a, "Delete", MainActivity.CARD2, MainActivity.DANGER);
+                ed.setOnClickListener(v -> { editKey[0] = k; titleEt.setText(t); et.setText(b); });
+                del.setOnClickListener(v -> { a.prefs("notes_v2").edit().remove(k).apply(); render[0].run(); });
+                br.addView(ed, MainActivity.weight(1)); br.addView(del, MainActivity.weight(1));
+                card.addView(br);
+                list.addView(card);
+            }
+        };
+        save.setOnClickListener(v -> {
+            String t = titleEt.getText().toString().trim();
+            String b = et.getText().toString();
+            if (t.isEmpty() && b.trim().isEmpty()) return;
+            String k = editKey[0] != null ? editKey[0] : String.valueOf(System.currentTimeMillis());
+            a.prefs("notes_v2").edit().putString(k, t + "\n" + b).apply();
+            editKey[0] = null; titleEt.setText(""); et.setText("");
+            a.toast("Saved"); render[0].run();
+        });
+        copy.setOnClickListener(v -> copyText(a, et.getText().toString()));
+        clear.setOnClickListener(v -> { editKey[0] = null; titleEt.setText(""); et.setText(""); });
+        render[0].run();
         return null;
     }
 

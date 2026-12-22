@@ -203,9 +203,11 @@ class ToolsMediaDevice {
         Button up = MainActivity.btn(a, "↑ Up", MainActivity.CARD2, MainActivity.TEXT);
         Button home = MainActivity.btn(a, "App", MainActivity.CARD2, MainActivity.TEXT);
         Button dl = MainActivity.btn(a, "Downloads", MainActivity.CARD2, MainActivity.TEXT);
+        Button mkdir = MainActivity.btn(a, "+ Dir", MainActivity.CARD2, MainActivity.ACCENT);
         bar.addView(up, MainActivity.weight(1));
         bar.addView(home, MainActivity.weight(1));
-        bar.addView(dl, MainActivity.weight(1));
+        bar.addView(dl, MainActivity.weight(1.2f));
+        bar.addView(mkdir, MainActivity.weight(1));
         LinearLayout list = MainActivity.col(a, 4);
         c.addView(pathTv); c.addView(bar); c.addView(list);
         body.addView(c);
@@ -218,14 +220,22 @@ class ToolsMediaDevice {
             if (items == null) { list.addView(MainActivity.tv(a, "Access denied / empty", 13, MainActivity.MUTED, false)); return; }
             Arrays.sort(items, (x, y) -> (x.isDirectory() == y.isDirectory()) ? x.getName().compareToIgnoreCase(y.getName()) : (x.isDirectory() ? -1 : 1));
             for (File f : items) {
-                LinearLayout row = MainActivity.row(a, 6);
+                LinearLayout row = MainActivity.row(a, 4);
                 String tag = f.isDirectory() ? "📁 " : "📄 ";
                 String sz = f.isDirectory() ? "" : " (" + (f.length() / 1024) + " KB)";
                 TextView tv = MainActivity.mono(a, tag + f.getName() + sz, 12, MainActivity.TEXT);
-                tv.setOnClickListener(v -> { if (f.isDirectory()) { cur[0] = f; render[0].run(); } else a.toast(f.length() + " bytes"); });
+                tv.setOnClickListener(v -> {
+                    if (f.isDirectory()) { cur[0] = f; render[0].run(); return; }
+                    String nm = f.getName().toLowerCase(Locale.US);
+                    if (nm.endsWith(".jpg") || nm.endsWith(".jpeg") || nm.endsWith(".png") || nm.endsWith(".webp")) {
+                        ToolsApps.showImageViewer(a, android.net.Uri.fromFile(f), f.getName());
+                    } else if (nm.endsWith(".txt") || nm.endsWith(".md") || nm.endsWith(".json") || nm.endsWith(".xml") || nm.endsWith(".csv") || nm.endsWith(".log")) {
+                        openTextFile(a, f);
+                    } else a.toast(f.length() + " bytes");
+                });
                 row.addView(tv, MainActivity.weight(1));
                 if (!f.isDirectory()) {
-                    Button zb = MainActivity.btn(a, f.getName().endsWith(".zip") ? "Unzip" : "Zip", MainActivity.CARD2, MainActivity.ACCENT);
+                    Button zb = MainActivity.btn(a, f.getName().endsWith(".zip") ? "Unz" : "Zip", MainActivity.CARD2, MainActivity.ACCENT);
                     zb.setOnClickListener(v -> {
                         try {
                             if (f.getName().endsWith(".zip")) unzip(f, cur[0]);
@@ -234,16 +244,49 @@ class ToolsMediaDevice {
                             a.toast("Done");
                         } catch (Exception e) { a.toast("Error: " + e.getMessage()); }
                     });
-                    row.addView(zb, MainActivity.lp(-2, a.dp(34)));
+                    row.addView(zb, MainActivity.lp(-2, a.dp(32)));
                 }
+                Button del = MainActivity.btn(a, "×", MainActivity.CARD2, MainActivity.DANGER);
+                del.setOnClickListener(v -> { f.delete(); render[0].run(); });
+                row.addView(del, MainActivity.lp(a.dp(32), a.dp(32)));
                 list.addView(row);
             }
         };
+        mkdir.setOnClickListener(v -> {
+            android.widget.EditText nm = MainActivity.input(a, "Folder name");
+            new android.app.AlertDialog.Builder(a).setTitle("New Folder").setView(nm)
+                .setPositiveButton("Create", (d, w) -> { new File(cur[0], nm.getText().toString().trim()).mkdirs(); render[0].run(); })
+                .setNegativeButton("Cancel", null).show();
+        });
         up.setOnClickListener(v -> { if (cur[0].getParentFile() != null) { cur[0] = cur[0].getParentFile(); render[0].run(); } });
         home.setOnClickListener(v -> { cur[0] = a.getFilesDir(); render[0].run(); });
         dl.setOnClickListener(v -> { cur[0] = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS); render[0].run(); });
         render[0].run();
         return null;
+    }
+
+    private static void openTextFile(MainActivity a, File f) {
+        a.openCustom("📄 " + f.getName(), (act, body) -> {
+            LinearLayout c = MainActivity.card(act);
+            android.widget.EditText et = MainActivity.input(act, "");
+            et.setMinLines(16);
+            et.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+            try (FileInputStream fis = new FileInputStream(f)) {
+                byte[] data = new byte[(int) Math.min(f.length(), 200_000)];
+                int n = fis.read(data);
+                if (n > 0) et.setText(new String(data, 0, n, java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Exception e) { act.toast("Read err"); }
+            Button save = MainActivity.btn(act, "Save File", MainActivity.ACCENT, MainActivity.BG);
+            save.setOnClickListener(v -> {
+                try (FileOutputStream fos = new FileOutputStream(f)) {
+                    fos.write(et.getText().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    act.toast("Saved");
+                } catch (Exception e) { act.toast("Write err"); }
+            });
+            c.addView(save); c.addView(et);
+            body.addView(c);
+            return null;
+        });
     }
 
     private static void zipFile(File src, File dst) throws Exception {
