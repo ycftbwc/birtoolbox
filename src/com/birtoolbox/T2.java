@@ -24,10 +24,8 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.*;
 import java.util.*;
-
 class T2 {
     private static final DecimalFormat DF = new DecimalFormat("0.########");
-
     static View worldClock(MainActivity a, LinearLayout body) {
         String[] zs = {"UTC","Europe/Istanbul","Europe/London","Europe/Berlin","America/New_York","America/Los_Angeles","Asia/Tokyo","Asia/Dubai","Australia/Sydney"};
         LinearLayout c = crd(a); TextView loc = mo(a, "", 24, ACC); loc.setGravity(Gravity.CENTER); c.addView(loc);
@@ -38,7 +36,6 @@ class T2 {
             for (int i = 0; i < zs.length; i++) { SimpleDateFormat f = new SimpleDateFormat("HH:mm:ss (z)", Locale.US); f.setTimeZone(TimeZone.getTimeZone(zs[i])); r[i].setText(String.format(Locale.US, "%-13s %s", (zs[i].contains("/") ? zs[i].split("/")[1].replace("_", " ") : zs[i]), f.format(d))); }
         }); return null;
     }
-
     static View alarms(MainActivity a, LinearLayout body) {
         TimePicker tp = new TimePicker(a); tp.setIs24HourView(true); EditText lbl = et(a, "Alarm label");
         Button set = bt(a, "Set Alarm", ACC, BG), can = bt(a, "Cancel", ERR, TXT);
@@ -59,7 +56,6 @@ class T2 {
         });
         body.addView(addAll(crd(a), tp, lbl, set, can, st)); return null;
     }
-
     static View stopwatch(MainActivity a, LinearLayout body) {
         TextView disp = mo(a, "00:00.00", 40, ACC), laps = mo(a, "", 13, MUT); disp.setGravity(Gravity.CENTER);
         Button st = bt(a, "Start", OK, BG), lp = bt(a, "Lap", CARD2, TXT), rs = bt(a, "Reset", ERR, TXT);
@@ -71,7 +67,6 @@ class T2 {
         rs.setOnClickListener(v -> { run[0] = false; el[0] = 0; ln[0] = 0; disp.setText("00:00.00"); laps.setText(""); st.setText("Start"); });
         return null;
     }
-
     static View timer(MainActivity a, LinearLayout body) {
         TextView disp = mo(a, "05:00", 44, ACC); disp.setGravity(Gravity.CENTER);
         LinearLayout pr = row(a, 6); long[] rem = {300_000}, end = {0}; boolean[] run = {false};
@@ -86,7 +81,6 @@ class T2 {
         st.setOnClickListener(v -> { String cs = cus.getText().toString().trim(); if (!cs.isEmpty() && !run[0]) try { rem[0] = Long.parseLong(cs) * 1000L; cus.setText(""); } catch (Exception ignored) {} if (rem[0] > 0) { run[0] = true; end[0] = SystemClock.elapsedRealtime() + rem[0]; } });
         sp.setOnClickListener(v -> run[0] = false); return null;
     }
-
     static View calculator(MainActivity a, LinearLayout body) {
         StringBuilder expr = new StringBuilder();
         TextView hi = mo(a, a.sp("calc").getString("h", ""), 11, MUT), ex = mo(a, "0", 18, MUT), rs = mo(a, "", 28, TXT);
@@ -126,7 +120,6 @@ class T2 {
             }
         }.parse();
     }
-
     private static final String[] U_CAT = {"Length","Weight","Temp","Speed","Volume","Data","Time","Area","Pressure"};
     private static final String[][] U_NM = {{"m","km","cm","mm","mi","yd","ft","in"},{"kg","g","mg","lb","oz","t"},{"°C","°F","K"},{"m/s","km/h","mph","kn"},{"L","mL","m³","gal","qt","cup"},{"B","KB","MB","GB","TB","bit"},{"s","min","h","d","wk","yr"},{"m²","km²","cm²","ha","ac","ft²"},{"Pa","kPa","hPa","bar","psi","atm"}};
     private static final double[][] U_FC = {{1,1000,.01,.001,1609.344,.9144,.3048,.0254},{1,.001,1e-6,.45359237,.02834952,1000},{1,1,1},{1,1/3.6,.44704,.514444},{1,.001,1000,3.7854118,.946353,.236588},{1,1024,1048576,1073741824.0,1099511627776.0,.125},{1,60,3600,86400,604800,31557600},{1,1e6,1e-4,10000,4046.856,.092903},{1,1000,100,1e5,6894.757,101325}};
@@ -143,7 +136,6 @@ class T2 {
         fsRef[0] = spin(a, U_NM[0], 0, pos -> { sel[1] = pos; calc.run(); }); ve.addTextChangedListener(new SW(s -> calc.run()));
         body.addView(addAll(crd(a), cs, ve, fsRef[0], out)); calc.run(); return null;
     }
-
     static View currency(MainActivity a, LinearLayout body) {
         String[] cur = {"USD","EUR","TRY","GBP","JPY","CHF","CAD","AUD","CNY","GOLD/g"};
         double[] def = {1, 0.92, 35.5, 0.79, 154.0, 0.88, 1.40, 1.54, 7.25, 0.0118}, rt = new double[cur.length];
@@ -155,7 +147,6 @@ class T2 {
         ed.setOnClickListener(v -> { int i = sel[0]; EditText re = num(a, "1 USD in " + cur[i]); re.setText(String.valueOf(rt[i])); new AlertDialog.Builder(a).setTitle("Set " + cur[i] + " Rate").setView(re).setPositiveButton("Save", (d, w) -> { rt[i] = Math.max(1e-6, parseD(re, rt[i])); a.sp("fx").edit().putString(cur[i], String.valueOf(rt[i])).apply(); calc.run(); }).setNegativeButton("Cancel", null).show(); });
         body.addView(addAll(crd(a), amt, sp, out, ed)); calc.run(); return null;
     }
-
     static View finance(MainActivity a, LinearLayout body) {
         calcCard(a, body, "Tip & Split", new String[]{"Bill","Tip %","People"}, e -> { double b = parseD(e[0], 0), t = b * parseD(e[1], 0) / 100, p = Math.max(1, parseD(e[2], 1)); return String.format(Locale.US, "Tip: %.2f | Total: %.2f | Each: %.2f", t, b + t, (b + t) / p); });
         calcCard(a, body, "Discount", new String[]{"Price","Off %"}, e -> { double p = parseD(e[0], 0), sv = p * parseD(e[1], 0) / 100; return String.format(Locale.US, "Save: %.2f | Final: %.2f", sv, p - sv); });
@@ -167,7 +158,6 @@ class T2 {
         for (int i = 0; i < hints.length; i++) { es[i] = num(a, hints[i]); c.addView(es[i]); }
         Runnable r = () -> out.setText(fn.apply(es)); for (EditText e : es) e.addTextChangedListener(new SW(s -> r.run())); c.addView(out); body.addView(c);
     }
-
     static View wallet(MainActivity a, LinearLayout body) {
         crud(a, body, "wallet", new String[]{"Pass / Card Name", "Code / Number", "Note"}, true, (p, card) -> {
             String nm = p[0], cd = p.length > 1 ? p[1] : "", nt = p.length > 2 ? p[2] : "";
@@ -180,7 +170,6 @@ class T2 {
             addAll(card, tv(a, "💳 " + nm, 15, TXT, true), mo(a, cd + (nt.isEmpty() ? "" : " · " + nt), 12, MUT), show);
         }, null); return null;
     }
-
     static View portfolio(MainActivity a, LinearLayout body) {
         TextView sum = mo(a, "Value: 0.00", 16, OK); body.addView(sum);
         Runnable upd = () -> {
@@ -193,7 +182,6 @@ class T2 {
             double pnl = q * (nw - b); addAll(card, tv(a, p[0] + " × " + DF.format(q), 15, TXT, true), mo(a, String.format(Locale.US, "Val: %.2f | P&L: %+.2f", q * nw, pnl), 12, pnl >= 0 ? OK : ERR));
         }, upd); return null;
     }
-
     static View basesRandom(MainActivity a, LinearLayout body) {
         LinearLayout c = addAll(crd(a), tv(a, "Number Bases", 15, ACC, true));
         EditText[] fs = {et(a,"DEC"), et(a,"HEX"), et(a,"OCT"), et(a,"BIN")}; int[] rx = {10, 16, 8, 2}; boolean[] lk = {false};
@@ -205,7 +193,6 @@ class T2 {
         d20.setOnClickListener(v -> big.setText("D20: " + (1 + rnd.nextInt(20))));
         addAll(body, c, addAll(crd(a), big, rowWt(a, new View[]{cn, d6, d20}))); return null;
     }
-
     static View mapsGps(MainActivity a, LinearLayout body) {
         if (a.needPerm("android.permission.ACCESS_FINE_LOCATION", 70)) return null;
         TextView info = mo(a, "Waiting for GPS fix…", 13, ACC), nav = mo(a, "Tap waypoint below to navigate", 13, OK);
@@ -241,7 +228,6 @@ class T2 {
             addAll(card, tv(a, "📍 " + p[0], 14, TXT, true), go);
         }, null); return null;
     }
-
     static View weather(MainActivity a, LinearLayout body) {
         TextView baro = mo(a, "Barometer: — hPa", 16, ACC), amb = mo(a, "Temp / RH: checking…", 13, MUT), astro = mo(a, "", 13, TXT);
         if (!onSensor(a, 6, v -> baro.setText(String.format(Locale.US, "%.1f hPa · %s", v[0], v[0] > 1020 ? "Fair" : v[0] > 1005 ? "Changeable" : "Rain / Storm")))) baro.setText("No hardware barometer");
@@ -263,7 +249,6 @@ class T2 {
         calcCard(a, body, "Dew Point", new String[]{"Temp °C","Humidity %"}, e -> { double T = parseD(e[0], 22), H = Math.max(1, parseD(e[1], 50)), g = Math.log(H/100)+17.62*T/(243.12+T); return String.format(Locale.US, "Dew Point: %.1f°C", 243.12*g/(17.62-g)); });
         return null;
     }
-
     static View compass(MainActivity a, LinearLayout body) {
         float[] g = new float[3], mf = new float[3], deg = {0}; boolean[] has = {false, false};
         TextView ro = mo(a, "—°", 32, ACC); ro.setGravity(Gravity.CENTER);
@@ -280,7 +265,6 @@ class T2 {
         onSensor(a, 1, v -> { System.arraycopy(v, 0, g, 0, 3); has[0] = true; upd.run(); }); onSensor(a, 2, v -> { System.arraycopy(v, 0, mf, 0, 3); has[1] = true; upd.run(); });
         return null;
     }
-
     static View level(MainActivity a, LinearLayout body) {
         float[] t = {0, 0}; TextView out = mo(a, "X: 0.0°  Y: 0.0°", 20, ACC); out.setGravity(Gravity.CENTER);
         View bub = new View(a) {
@@ -298,7 +282,6 @@ class T2 {
         onSensor(a, 1, v -> { float n = (float)Math.max(0.01, Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])); t[0] = (float)Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, -v[0]/n)))); t[1] = (float)Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, v[1]/n)))); out.setText(String.format(Locale.US, "X: %.1f°  Y: %.1f°", t[0], t[1])); bub.invalidate(); });
         return null;
     }
-
     static View ruler(MainActivity a, LinearLayout body) {
         DisplayMetrics dm = a.getResources().getDisplayMetrics(); float ppmm = dm.ydpi / 25.4f, ppi = dm.ydpi;
         return new View(a) {
@@ -310,13 +293,11 @@ class T2 {
             }
         };
     }
-
     static View altimeter(MainActivity a, LinearLayout body) {
         TextView big = mo(a, "— hPa / — m", 26, ACC); body.addView(addAll(crd(a), big));
         if (!onSensor(a, 6, v -> big.setText(String.format(Locale.US, "%.1f hPa\nAlt: %.1f m", v[0], SensorManager.getAltitude(1013.25f, v[0]))))) big.setText("Barometer unavailable");
         return null;
     }
-
     static View dbMeter(MainActivity a, LinearLayout body) {
         TextView db = mo(a, "— dB", 38, ACC), mm = mo(a, "Min: —  Max: —", 13, MUT); db.setGravity(Gravity.CENTER); mm.setGravity(Gravity.CENTER);
         body.addView(addAll(crd(a), db, mm)); if (a.needPerm("android.permission.RECORD_AUDIO", 20)) return null;
@@ -329,7 +310,6 @@ class T2 {
             try { rec.stop(); rec.release(); } catch (Exception ignored) {}
         }).start(); a.addExit(() -> run[0] = false); return null;
     }
-
     static View luxMeter(MainActivity a, LinearLayout body) { return senCard(a, body, 5, "lux", "Ambient Light"); }
     static View metalDetector(MainActivity a, LinearLayout body) {
         TextView big = mo(a, "— µT", 34, ACC); big.setGravity(Gravity.CENTER); body.addView(addAll(crd(a), big));
@@ -342,7 +322,6 @@ class T2 {
         if (!onSensor(a, tp, v -> tv.setText(v.length >= 3 ? String.format(Locale.US, "%s: %.2f, %.2f, %.2f %s", lbl, v[0], v[1], v[2], unit) : String.format(Locale.US, "%s: %.1f %s", lbl, v[0], unit)))) tv.setText(lbl + ": unavailable");
         return null;
     }
-
     static View healthHub(MainActivity a, LinearLayout body) {
         if (Build.VERSION.SDK_INT >= 29 && a.needPerm("android.permission.ACTIVITY_RECOGNITION", 21)) return null;
         senCard(a, body, 19, "steps", "Steps (since boot)");
@@ -356,7 +335,6 @@ class T2 {
         crud(a, body, "meds", new String[]{"Medication / Dose", "Schedule"}, false, (p, card) -> card.addView(tv(a, "💊 " + p[0] + " · " + (p.length > 1 ? p[1] : ""), 14, TXT, true)), null);
         return null;
     }
-
     static View workout(MainActivity a, LinearLayout body) {
         EditText wk = num(a, "Work s"), rs = num(a, "Rest s"), rd = num(a, "Rounds"); wk.setText("40"); rs.setText("20"); rd.setText("6");
         TextView st = mo(a, "Ready", 28, OK); st.setGravity(Gravity.CENTER); Button go = bt(a, "▶ Start HIIT", ACC, BG);
@@ -372,7 +350,6 @@ class T2 {
         go.setOnClickListener(v -> { run[0] = !run[0]; go.setText(run[0] ? "■ Stop" : "▶ Start HIIT"); if (run[0]) { curR[0] = 1; isW[0] = true; sec[0] = Math.max(1, (int) parseD(wk, 40)); } });
         return null;
     }
-
     static View breathe(MainActivity a, LinearLayout body) {
         float[] rf = {0.3f}; String[] lbl = {"Box 4-4-4-4"};
         View anim = new View(a) { final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); protected void onDraw(Canvas cv) { float cx = getWidth()/2f, cy = getHeight()/2f, maxR = Math.min(cx, cy) - 20; p.setColor(0xFF0C4A6E); cv.drawCircle(cx, cy, maxR, p); p.setColor(ACC); cv.drawCircle(cx, cy, maxR*rf[0], p); p.setColor(TXT); p.setTextSize(34); p.setTextAlign(Paint.Align.CENTER); cv.drawText(lbl[0], cx, cy+12, p); } };
@@ -386,7 +363,6 @@ class T2 {
         go.setOnClickListener(v -> { run[0] = !run[0]; go.setText(run[0] ? "Stop" : "Start Breathing"); if (run[0]) t0[0] = SystemClock.elapsedRealtime(); });
         return null;
     }
-
     static View safetyIce(MainActivity a, LinearLayout body) {
         EditText bl = et(a, "Blood type"), al = et(a, "Allergies"), ph = et(a, "ICE phone"); ph.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
         bl.setText(a.sp("ice").getString("b", "")); al.setText(a.sp("ice").getString("a", "")); ph.setText(a.sp("ice").getString("p", ""));
@@ -398,7 +374,6 @@ class T2 {
         body.addView(addAll(crd(a), tv(a, "Medical ID (ICE)", 15, ERR, true), bl, al, ph, rowWt(a, new View[]{sv, dl})));
         body.addView(sir, lp(-1, a.dp(54))); a.addExit(() -> on[0] = false); return null;
     }
-
     static View findMy(MainActivity a, LinearLayout body) {
         if (a.needPerm(Build.VERSION.SDK_INT >= 31 ? "android.permission.BLUETOOTH_SCAN" : "android.permission.ACCESS_FINE_LOCATION", 80)) return null;
         if (Build.VERSION.SDK_INT >= 31 && a.needPerm("android.permission.BLUETOOTH_CONNECT", 81)) return null;
@@ -419,7 +394,6 @@ class T2 {
         });
         a.addExit(() -> { if (scanning[0] && bls != null) try { bls.stopScan(cb); } catch (Exception ignored) {} }); return null;
     }
-
     static View flashlight(MainActivity a, LinearLayout body) {
         CameraManager cm = (CameraManager) a.getSystemService(Context.CAMERA_SERVICE);
         String[] cid = {null}; try { for (String id : cm.getCameraIdList()) if (Objects.equals(cm.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING), 1)) cid[0] = id; } catch (Exception ignored) {}
@@ -435,7 +409,6 @@ class T2 {
         LinearLayout c = crd(a); c.addView(tb, lp(-1, a.dp(60))); addAll(c, sb, wb); c.addView(sl, lp(-1, a.dp(220))); body.addView(c);
         a.addExit(() -> { sos[0] = false; h.removeCallbacksAndMessages(null); on[0] = false; setT.run(); }); return null;
     }
-
     static View qrBarcode(MainActivity a, LinearLayout body) {
         EditText et = et(a, "Text / URL (<= 78 bytes)"); et.setText("https://github.com/ycftbwc/birtoolbox");
         Button gen = bt(a, "Generate QR & Barcode", ACC, BG); ImageView iv1 = new ImageView(a), iv2 = new ImageView(a); iv1.setBackgroundColor(Color.WHITE); iv2.setBackgroundColor(Color.WHITE);
@@ -444,7 +417,6 @@ class T2 {
         gen.setOnClickListener(v -> go.run()); LinearLayout c = addAll(crd(a), et, gen); c.addView(iv1, lp(-1, a.dp(230))); c.addView(iv2, lp(-1, a.dp(80))); c.addView(inf);
         go.run(); body.addView(c); return null;
     }
-
     static View colorPicker(MainActivity a, LinearLayout body) {
         View sw = new View(a); int[] rgb = {56, 189, 248}; TextView hx = mo(a, "#38BDF8", 15, TXT); hx.setGravity(Gravity.CENTER);
         Runnable u = () -> { sw.setBackground(rr(Color.rgb(rgb[0], rgb[1], rgb[2]), 14)); hx.setText(String.format(Locale.US, "#%02X%02X%02X  rgb(%d,%d,%d)", rgb[0], rgb[1], rgb[2], rgb[0], rgb[1], rgb[2])); };
@@ -453,7 +425,6 @@ class T2 {
         for (int i = 0; i < 3; i++) { final int ix = i; c.addView(sld(a, 255, rgb[i], p -> { rgb[ix] = p; u.run(); })); }
         c.addView(cp); u.run(); body.addView(c); return null;
     }
-
     static View irRemote(MainActivity a, LinearLayout body) {
         ConsumerIrManager ir = (ConsumerIrManager) a.getSystemService(Context.CONSUMER_IR_SERVICE); boolean ok = ir != null && ir.hasIrEmitter();
         String[] lbs = {"⏻ Power","🔇 Mute","🔊 Vol+","🔉 Vol−","▲ Ch+","▼ Ch−","📺 Input","OK"};
@@ -465,7 +436,6 @@ class T2 {
         body.addView(addAll(crd(a), tv(a, ok ? "✓ IR Blaster Ready (NEC 38 kHz)" : "✗ No IR emitter", 14, ok ? OK : ERR, true), g, hex, snd)); return null;
     }
     private static int[] necPat(int code) { int[] p = new int[68]; p[0] = 9000; p[1] = 4500; for (int i = 0; i < 32; i++) { p[2+i*2] = 560; p[3+i*2] = ((code>>(31-i))&1) == 1 ? 1690 : 560; } p[66] = 560; p[67] = 40000; return p; }
-
     static View nfcReader(MainActivity a, LinearLayout body) {
         NfcAdapter nfc = NfcAdapter.getDefaultAdapter(a);
         TextView out = mo(a, nfc == null ? "No NFC hardware" : nfc.isEnabled() ? "Tap any NFC tag…" : "Enable NFC in Settings", 13, ACC);
@@ -479,7 +449,6 @@ class T2 {
             out.setText(sb.toString());
         }); return null;
     }
-
     static View controls(MainActivity a, LinearLayout body) {
         LinearLayout c = addAll(crd(a), tv(a, "Brightness & Volumes", 15, ACC, true), tv(a, "Brightness", 12, MUT, false),
             sld(a, 100, 70, p -> { WindowManager.LayoutParams lp = a.getWindow().getAttributes(); lp.screenBrightness = Math.max(0.02f, p / 100f); a.getWindow().setAttributes(lp); }));
@@ -490,7 +459,6 @@ class T2 {
         for (String[] ac : acts) { Button b = bt(a, ac[0], CARD2, TXT); b.setOnClickListener(v -> { try { a.startActivity(new Intent(ac[1])); } catch (Exception ignored) {} }); addGrid(a, g, b, a.dp(42), 2); }
         addAll(body, c, addAll(crd(a), tv(a, "System Settings", 15, ACC, true), g)); return null;
     }
-
     static View deviceCare(MainActivity a, LinearLayout body) {
         ActivityManager am = (ActivityManager) a.getSystemService(Context.ACTIVITY_SERVICE); ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
         StatFs sf = new StatFs(Environment.getDataDirectory().getPath()); DisplayMetrics dm = a.getResources().getDisplayMetrics();
@@ -515,7 +483,6 @@ class T2 {
             addAll(crd(a), tv(a, "Large Files (>1MB in Downloads)", 14, ACC, true), mo(a, lfb.length() == 0 ? "None accessible" : lfb.toString(), 11, MUT)), apps);
         return null;
     }
-
     static View shortcuts(MainActivity a, LinearLayout body) {
         AudioManager am = (AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
         Button n = bt(a, "🌙 Night (Dim + Mute + Noise)", CARD2, TXT), s = bt(a, "📚 Study (Mute + Timer)", CARD2, TXT), e = bt(a, "🚨 Emergency (Max + ICE)", ERR, TXT), sc = bt(a, "📄 Quick Doc Scan", CARD2, ACC);
@@ -527,7 +494,6 @@ class T2 {
         crud(a, body, "routines", new String[]{"Routine Name", "Steps"}, false, (p, card) -> addAll(card, tv(a, "⚡ " + p[0], 14, ACC, true), tv(a, p.length > 1 ? p[1] : "", 12, TXT, false)), null);
         return null;
     }
-
     static View lanTips(MainActivity a, LinearLayout body) {
         ConnectivityManager cm = (ConnectivityManager) a.getSystemService(Context.CONNECTIVITY_SERVICE);
         WifiManager wm = (WifiManager) a.getApplicationContext().getSystemService(Context.WIFI_SERVICE); StringBuilder sb = new StringBuilder();
@@ -541,7 +507,6 @@ class T2 {
             addAll(crd(a), tv(a, "Offline Emergency & Reference", 15, ACC, true), mo(a, "Emergency: 112 (EU/TR) · 911 (US) · 999 (UK) · 110/119 (JP)\nCodes: *#06# (IMEI) · *#*#4636#*#* (Testing)\nNATO: Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey Xray Yankee Zulu\nFirst Aid: CPR 30 compressions (100-120/m) + 2 breaths; Burns: cool water 20m.", 12, TXT)));
         return null;
     }
-
     static Bitmap qrBmp(String txt) {
         byte[] msg = txt.getBytes(StandardCharsets.UTF_8);
         int[] cap={0,17,32,53,78}, tdc={0,19,34,55,80}, ecc={0,7,10,15,20}, aln={0,-1,18,22,26}, exp=new int[512], log=new int[256];
@@ -573,7 +538,6 @@ class T2 {
         for (int y = 0; y < n; y++) for (int xx = 0; xx < n; xx++) if (m[y][xx]) cv.drawRect((xx + q) * sc, (y + q) * sc, (xx + q + 1) * sc, (y + q + 1) * sc, p);
         return bmp;
     }
-
     private static final String[] C128 = {"212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"};
     static Bitmap code128Bmp(String txt) {
         if (txt.isEmpty()) txt = "0"; StringBuilder pat = new StringBuilder(C128[104]); int sum = 104;
@@ -584,7 +548,6 @@ class T2 {
         for (int i = 0; i < pat.length(); i++) { int bw = (pat.charAt(i) - '0') * sc; if (i % 2 == 0) cv.drawRect(x, 10, x + bw, 110, p); x += bw; }
         return bmp;
     }
-
     private static final String C39_C = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%*";
     private static final int[] C39_P = {0x034,0x121,0x061,0x160,0x031,0x130,0x070,0x025,0x124,0x064,0x109,0x049,0x148,0x019,0x118,0x058,0x00D,0x10C,0x04C,0x01C,0x103,0x043,0x142,0x013,0x112,0x052,0x007,0x106,0x046,0x016,0x181,0x0C1,0x1C0,0x091,0x190,0x0D0,0x085,0x184,0x0C4,0x0A8,0x0A2,0x08A,0x02A,0x094};
     static String decode1D(byte[] row) {

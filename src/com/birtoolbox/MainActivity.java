@@ -32,19 +32,41 @@ public class MainActivity extends Activity {
     private Consumer<Intent> nfcCb;
     private NfcAdapter nfc;
     static Runnable recReady;
-
     interface ToolOpener { View build(MainActivity a, LinearLayout body); }
     interface ActivityResultCb { void onResult(int req, int res, Intent d); }
     interface PcmGen { void fill(short[] buf, int sr); }
-    static class Tool {
-        final String cat, icon, name; final ToolOpener fn;
-        Tool(String c, String i, String n, ToolOpener f) { cat = c; icon = i; name = n; fn = f; }
+    static final String[] TOOLS = {
+        "Comm|📞|Phone","Comm|💬|Messages","Comm|👤|Contacts","Comm|✉|Mail","Comm|·−|Morse",
+        "Media|📷|Camera","Media|🖼|Gallery","Media|🎵|Music","Media|🎬|Video","Media|🎙|Podcasts","Media|⏺|Recorder","Media|📕|Books/PDF","Media|🎨|Paint","Media|📹|Screen Rec","Media|〰|Sounds",
+        "Work|📝|Notes","Work|☑|Reminders","Work|📓|Journal","Work|📅|Calendar","Work|📁|Files","Work|🔑|Passwords","Work|🌐|Translate","Work|🗣|Read Aloud","Work|Aa|Text Tools",
+        "Clock|🕒|World Clock","Clock|⏰|Alarms","Clock|⏱|Stopwatch","Clock|⏳|Timer",
+        "Finance|🧮|Calculator","Finance|⇄|Units","Finance|💱|Currency","Finance|％|Finance","Finance|💳|Wallet","Finance|📈|Portfolio","Finance|0x|Bases/RNG",
+        "Nav|🗺|Maps/GPS","Nav|⛅|Weather","Nav|🧭|Compass","Nav|⚖|Level/Trig","Nav|📏|Ruler","Nav|⛰|Altimeter","Nav|🔊|dB Meter","Nav|☀|Lux Meter","Nav|🧲|Metal","Nav|📡|Sensor Lab",
+        "Health|💓|Heart Rate","Health|♥|Health Hub","Health|🏋|Workout","Health|🧘|Breathe","Health|🆘|Safety/ICE","Health|📍|Find My",
+        "Tools|📄|Doc Scan","Tools|🔍|Magnifier","Tools|🪞|Mirror","Tools|📷|Code Scan","Tools|🔦|Flashlight","Tools|▣|QR/Barcode","Tools|💧|Color Pick","Tools|📺|IR Remote","Tools|📶|NFC Reader","Tools|⚙|Controls","Tools|🛡|Device Care","Tools|⚡|Shortcuts","Tools|ℹ|LAN & Tips"
+    };
+    private static View dispatch(int i, MainActivity a, LinearLayout b) {
+        switch (i) {
+            case 0: return T1.phone(a,b); case 1: return T1.messages(a,b); case 2: return T1.contacts(a,b); case 3: return T1.mail(a,b); case 4: return T1.morse(a,b);
+            case 5: return camView(a,0); case 6: return T1.gallery(a,b); case 7: return T1.music(a,b); case 8: return T1.video(a,b); case 9: return T1.podcasts(a,b);
+            case 10: return T1.recorder(a,b); case 11: return T1.books(a,b); case 12: return T1.paint(a,b); case 13: return T1.screenRec(a,b); case 14: return T1.sounds(a,b);
+            case 15: return T1.notes(a,b); case 16: return T1.reminders(a,b); case 17: return T1.journal(a,b); case 18: return T1.calendar(a,b); case 19: return T1.files(a,b);
+            case 20: return T1.passwords(a,b); case 21: return T1.translate(a,b); case 22: return T1.tts(a,b); case 23: return T1.textTools(a,b);
+            case 24: return T2.worldClock(a,b); case 25: return T2.alarms(a,b); case 26: return T2.stopwatch(a,b); case 27: return T2.timer(a,b);
+            case 28: return T2.calculator(a,b); case 29: return T2.units(a,b); case 30: return T2.currency(a,b); case 31: return T2.finance(a,b);
+            case 32: return T2.wallet(a,b); case 33: return T2.portfolio(a,b); case 34: return T2.basesRandom(a,b);
+            case 35: return T2.mapsGps(a,b); case 36: return T2.weather(a,b); case 37: return T2.compass(a,b); case 38: return T2.level(a,b); case 39: return T2.ruler(a,b);
+            case 40: return T2.altimeter(a,b); case 41: return T2.dbMeter(a,b); case 42: return T2.luxMeter(a,b); case 43: return T2.metalDetector(a,b); case 44: return T2.sensorLab(a,b);
+            case 45: return camView(a,4); case 46: return T2.healthHub(a,b); case 47: return T2.workout(a,b); case 48: return T2.breathe(a,b); case 49: return T2.safetyIce(a,b); case 50: return T2.findMy(a,b);
+            case 51: return camView(a,1); case 52: return camView(a,2); case 53: return camView(a,3); case 54: return camView(a,5);
+            case 55: return T2.flashlight(a,b); case 56: return T2.qrBarcode(a,b); case 57: return T2.colorPicker(a,b); case 58: return T2.irRemote(a,b);
+            case 59: return T2.nfcReader(a,b); case 60: return T2.controls(a,b); case 61: return T2.deviceCare(a,b); case 62: return T2.shortcuts(a,b);
+            default: return T2.lanTips(a,b);
+        }
     }
-    final List<Tool> tools = new ArrayList<>();
-
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
-        nfc = NfcAdapter.getDefaultAdapter(this); regTools();
+        nfc = NfcAdapter.getDefaultAdapter(this);
         root = new FrameLayout(this); root.setBackgroundColor(BG);
         root.setOnApplyWindowInsetsListener((v, wi) -> {
             if (Build.VERSION.SDK_INT >= 30) { Insets in = wi.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(in.left, in.top, in.right, in.bottom); }
@@ -53,26 +75,6 @@ public class MainActivity extends Activity {
         });
         setContentView(root); showHome();
     }
-
-    private void add(String c, String i, String n, ToolOpener f) { tools.add(new Tool(c, i, n, f)); }
-    private void regTools() {
-        add("Comm","📞","Phone",T1::phone); add("Comm","💬","Messages",T1::messages); add("Comm","👤","Contacts",T1::contacts); add("Comm","✉","Mail",T1::mail); add("Comm","·−","Morse",T1::morse);
-        add("Media","📷","Camera",(a,b)->camView(a,0)); add("Media","🖼","Gallery",T1::gallery); add("Media","🎵","Music",T1::music); add("Media","🎬","Video",T1::video); add("Media","🎙","Podcasts",T1::podcasts);
-        add("Media","⏺","Recorder",T1::recorder); add("Media","📕","Books/PDF",T1::books); add("Media","🎨","Paint",T1::paint); add("Media","📹","Screen Rec",T1::screenRec); add("Media","〰","Sounds",T1::sounds);
-        add("Work","📝","Notes",T1::notes); add("Work","☑","Reminders",T1::reminders); add("Work","📓","Journal",T1::journal); add("Work","📅","Calendar",T1::calendar); add("Work","📁","Files",T1::files);
-        add("Work","🔑","Passwords",T1::passwords); add("Work","🌐","Translate",T1::translate); add("Work","🗣","Read Aloud",T1::tts); add("Work","Aa","Text Tools",T1::textTools);
-        add("Clock","🕒","World Clock",T2::worldClock); add("Clock","⏰","Alarms",T2::alarms); add("Clock","⏱","Stopwatch",T2::stopwatch); add("Clock","⏳","Timer",T2::timer);
-        add("Finance","🧮","Calculator",T2::calculator); add("Finance","⇄","Units",T2::units); add("Finance","💱","Currency",T2::currency); add("Finance","％","Finance",T2::finance);
-        add("Finance","💳","Wallet",T2::wallet); add("Finance","📈","Portfolio",T2::portfolio); add("Finance","0x","Bases/RNG",T2::basesRandom);
-        add("Nav","🗺","Maps/GPS",T2::mapsGps); add("Nav","⛅","Weather",T2::weather); add("Nav","🧭","Compass",T2::compass); add("Nav","⚖","Level/Trig",T2::level); add("Nav","📏","Ruler",T2::ruler);
-        add("Nav","⛰","Altimeter",T2::altimeter); add("Nav","🔊","dB Meter",T2::dbMeter); add("Nav","☀","Lux Meter",T2::luxMeter); add("Nav","🧲","Metal",T2::metalDetector); add("Nav","📡","Sensor Lab",T2::sensorLab);
-        add("Health","💓","Heart Rate",(a,b)->camView(a,4)); add("Health","♥","Health Hub",T2::healthHub); add("Health","🏋","Workout",T2::workout);
-        add("Health","🧘","Breathe",T2::breathe); add("Health","🆘","Safety/ICE",T2::safetyIce); add("Health","📍","Find My",T2::findMy);
-        add("Tools","📄","Doc Scan",(a,b)->camView(a,1)); add("Tools","🔍","Magnifier",(a,b)->camView(a,2)); add("Tools","🪞","Mirror",(a,b)->camView(a,3)); add("Tools","📷","Code Scan",(a,b)->camView(a,5));
-        add("Tools","🔦","Flashlight",T2::flashlight); add("Tools","▣","QR/Barcode",T2::qrBarcode); add("Tools","💧","Color Pick",T2::colorPicker); add("Tools","📺","IR Remote",T2::irRemote);
-        add("Tools","📶","NFC Reader",T2::nfcReader); add("Tools","⚙","Controls",T2::controls); add("Tools","🛡","Device Care",T2::deviceCare); add("Tools","⚡","Shortcuts",T2::shortcuts); add("Tools","ℹ","LAN & Tips",T2::lanTips);
-    }
-
     void addExit(Runnable r) { exits.add(r); }
     void setRes(ActivityResultCb cb) { resCb = cb; }
     void setNfc(Consumer<Intent> cb) { nfcCb = cb; enableNfc(); }
@@ -88,16 +90,15 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() { runExits(); super.onDestroy(); }
     @Override @SuppressWarnings("deprecation") public void onBackPressed() { if (curTool != null) showHome(); else super.onBackPressed(); }
     void runExits() { resCb = null; nfcCb = null; for (int i = exits.size() - 1; i >= 0; i--) try { exits.get(i).run(); } catch (Exception ignored) {} exits.clear(); }
-
     void showHome() {
         runExits(); curTool = null; root.removeAllViews();
         LinearLayout out = col(this, 0); out.setPadding(dp(12), dp(10), dp(12), dp(6));
         LinearLayout hdr = row(this, 8); hdr.setGravity(Gravity.CENTER_VERTICAL); hdr.addView(tv(this, "BirToolbox", 22, TXT, true), wt(1));
-        TextView bdg = tv(this, tools.size() + " offline", 11, ACC, true); bdg.setBackground(rr(0xFF0C4A6E, 12)); bdg.setPadding(dp(8), dp(4), dp(8), dp(4));
+        TextView bdg = tv(this, TOOLS.length + " offline", 11, ACC, true); bdg.setBackground(rr(0xFF0C4A6E, 12)); bdg.setPadding(dp(8), dp(4), dp(8), dp(4));
         hdr.addView(bdg); out.addView(hdr);
-        EditText srch = et(this, "Search " + tools.size() + " offline apps…");
+        EditText srch = et(this, "Search " + TOOLS.length + " offline apps…");
         LinearLayout.LayoutParams slp = lp(-1, -2); slp.topMargin = dp(8); slp.bottomMargin = dp(6); out.addView(srch, slp);
-        Set<String> cats = new LinkedHashSet<>(); cats.add("All"); for (Tool t : tools) cats.add(t.cat);
+        Set<String> cats = new LinkedHashSet<>(); cats.add("All"); for (String t : TOOLS) cats.add(t.split("\\|")[0]);
         HorizontalScrollView hsv = new HorizontalScrollView(this); hsv.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = row(this, 6); chips.setPadding(0, dp(2), 0, dp(6)); hsv.addView(chips); out.addView(hsv);
         ScrollView sv = new ScrollView(this); LinearLayout list = col(this, 6); sv.addView(list); out.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -110,22 +111,22 @@ public class MainActivity extends Activity {
                 ch.setOnClickListener(v -> { selCat = ct; ren[0].run(); }); chips.addView(ch);
             }
             list.removeAllViews(); String q = srch.getText().toString().trim().toLowerCase(Locale.US), last = ""; GridLayout grid = null;
-            for (Tool t : tools) {
-                if ((!selCat.equals("All") && !t.cat.equals(selCat)) || (!q.isEmpty() && !t.name.toLowerCase(Locale.US).contains(q) && !t.cat.toLowerCase(Locale.US).contains(q))) continue;
-                if (!t.cat.equals(last)) {
-                    last = t.cat; TextView ct = tv(this, t.cat.toUpperCase(Locale.US), 11, MUT, true); ct.setPadding(dp(4), dp(6), 0, dp(2)); list.addView(ct);
+            for (int i = 0; i < TOOLS.length; i++) {
+                final int idx = i; String[] p = TOOLS[i].split("\\|"); String cat = p[0], ico = p[1], nm = p[2];
+                if ((!selCat.equals("All") && !cat.equals(selCat)) || (!q.isEmpty() && !nm.toLowerCase(Locale.US).contains(q) && !cat.toLowerCase(Locale.US).contains(q))) continue;
+                if (!cat.equals(last)) {
+                    last = cat; TextView ct = tv(this, cat.toUpperCase(Locale.US), 11, MUT, true); ct.setPadding(dp(4), dp(6), 0, dp(2)); list.addView(ct);
                     grid = new GridLayout(this); grid.setColumnCount(3); list.addView(grid, lp(-1, -2));
                 }
                 LinearLayout tile = col(this, 3); tile.setGravity(Gravity.CENTER); tile.setBackground(rr(CARD, 14)); tile.setPadding(dp(6), dp(11), dp(6), dp(9));
-                TextView nt = tv(this, t.name, 11.5f, TXT, false); nt.setGravity(Gravity.CENTER); nt.setMaxLines(1); nt.setEllipsize(TextUtils.TruncateAt.END);
-                addAll(tile, tv(this, t.icon, 22, TXT, false), nt); tile.setOnClickListener(v -> open(t.icon + " " + t.name, t.fn));
+                TextView nt = tv(this, nm, 11.5f, TXT, false); nt.setGravity(Gravity.CENTER); nt.setMaxLines(1); nt.setEllipsize(TextUtils.TruncateAt.END);
+                addAll(tile, tv(this, ico, 22, TXT, false), nt); tile.setOnClickListener(v -> open(ico + " " + nm, (a, b) -> dispatch(idx, a, b)));
                 addGrid(this, grid, tile, -2, 3);
             }
         };
         srch.addTextChangedListener(new SW(s -> ren[0].run())); ren[0].run(); root.addView(out);
     }
-
-    void openByName(String name) { for (Tool t : tools) if (t.name.equals(name)) { open(t.icon + " " + t.name, t.fn); return; } }
+    void openByName(String name) { for (int i = 0; i < TOOLS.length; i++) if (TOOLS[i].endsWith("|" + name)) { final int idx = i; String[] p = TOOLS[i].split("\\|"); open(p[1] + " " + p[2], (a, b) -> dispatch(idx, a, b)); return; } }
     void open(String title, ToolOpener fn) {
         runExits(); curTool = title; root.removeAllViews();
         LinearLayout out = col(this, 0), bar = row(this, 8); bar.setBackgroundColor(CARD); bar.setPadding(dp(8), dp(8), dp(12), dp(8)); bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -137,7 +138,6 @@ public class MainActivity extends Activity {
         else { ScrollView sv = new ScrollView(this); sv.addView(body); out.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f)); }
         root.addView(out);
     }
-
     boolean needPerm(String p, int code) { if (checkSelfPermission(p) != 0) { requestPermissions(new String[]{p}, code); toast("Grant permission & reopen"); return true; } return false; }
     SharedPreferences sp(String n) { return getSharedPreferences("bt_" + n, MODE_PRIVATE); }
     void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }
@@ -181,13 +181,11 @@ public class MainActivity extends Activity {
         final Consumer<String> cb; SW(Consumer<String> c) { cb = c; }
         public void beforeTextChanged(CharSequence s, int a, int b, int c) {} public void onTextChanged(CharSequence s, int a, int b, int c) {} public void afterTextChanged(Editable e) { cb.accept(e.toString()); }
     }
-
     static boolean onSensor(MainActivity a, int type, Consumer<float[]> cb) {
         SensorManager m = (SensorManager) a.getSystemService(SENSOR_SERVICE); Sensor s = m.getDefaultSensor(type); if (s == null) return false;
         SensorEventListener l = new SensorEventListener() { public void onSensorChanged(SensorEvent e) { cb.accept(e.values); } public void onAccuracyChanged(Sensor se, int ac) {} };
         m.registerListener(l, s, SensorManager.SENSOR_DELAY_UI); a.addExit(() -> m.unregisterListener(l)); return true;
     }
-
     static void playPcm(int usage, boolean[] run, PcmGen gen) {
         new Thread(() -> {
             AudioTrack at = new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(usage).build())
@@ -196,7 +194,6 @@ public class MainActivity extends Activity {
             try { at.stop(); at.release(); } catch (Exception ignored) {}
         }).start();
     }
-
     static void crud(MainActivity a, LinearLayout body, String pref, String[] hints, boolean search, BiConsumer<String[], LinearLayout> onRow, Runnable onChange) {
         LinearLayout add = crd(a); EditText[] ins = new EditText[hints.length];
         for (int i = 0; i < hints.length; i++) { ins[i] = et(a, hints[i]); add.addView(ins[i]); }
@@ -224,7 +221,6 @@ public class MainActivity extends Activity {
         });
         if (q != null) q.addTextChangedListener(new SW(s -> ren[0].run())); ren[0].run();
     }
-
     static Uri saveMedia(MainActivity a, String name, String mime, String rel, Uri col, byte[] bytes) throws Exception {
         ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         if (Build.VERSION.SDK_INT >= 29) v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
@@ -244,7 +240,6 @@ public class MainActivity extends Activity {
         ColorMatrix cm = new ColorMatrix(); cm.setSaturation(0); cm.postConcat(new ColorMatrix(new float[]{2,0,0,0,-140, 0,2,0,0,-140, 0,0,2,0,-140, 0,0,0,1,0}));
         Paint p = new Paint(); p.setColorFilter(new ColorMatrixColorFilter(cm)); new Canvas(out).drawBitmap(src, 0, 0, p); return out;
     }
-
     static View camView(MainActivity a, int mode) {
         if (a.needPerm("android.permission.CAMERA", 31)) return null;
         LinearLayout w = col(a, 6); w.setPadding(a.dp(6), a.dp(6), a.dp(6), a.dp(6));
@@ -257,7 +252,6 @@ public class MainActivity extends Activity {
         ImageReader[] ir = {null}; Rect[] act = {null}; MediaRecorder[] mr = {null}; File[] vTmp = {null};
         Handler h = new Handler(Looper.getMainLooper()); String[] lastCode = {""};
         double[] ppg = new double[180]; long[] ppgT = new long[180]; int[] ppgN = {0};
-
         Runnable close = () -> {
             if (recVid[0] && mr[0] != null) try { mr[0].stop(); mr[0].release(); } catch (Exception ignored) {}
             recVid[0] = false; mr[0] = null;
@@ -362,7 +356,6 @@ public class MainActivity extends Activity {
         });
         a.addExit(close); return w;
     }
-
     private static String calcBpm(double[] v, long[] t, int n) {
         if (n < 40) return "Measuring pulse…"; long lp = 0; List<Double> bs = new ArrayList<>();
         for (int i = 10; i < n - 3; i++) {
@@ -371,7 +364,6 @@ public class MainActivity extends Activity {
         }
         if (bs.isEmpty()) return "Hold steady on lens+LED…"; double s = 0; for (double b : bs) s += b; return String.format(Locale.US, "♥ %.0f BPM (%d beats)", s / bs.size(), bs.size());
     }
-
     public static class AlarmRx extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
             String msg = i.getStringExtra("msg"); if (msg == null) msg = "Alarm!";
@@ -379,7 +371,6 @@ public class MainActivity extends Activity {
             try { Ringtone r = RingtoneManager.getRingtone(c, RingtoneManager.getDefaultUri(4)); if (r != null) r.play(); Vibrator v = (Vibrator) c.getSystemService(VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(1200, -1)); } catch (Exception ignored) {}
         }
     }
-
     public static class RecSvc extends Service {
         @Override public int onStartCommand(Intent i, int f, int id) {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE); nm.createNotificationChannel(new NotificationChannel("bt_rec", "Screen Rec", 2));

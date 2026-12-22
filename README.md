@@ -4,9 +4,9 @@ Ultra-tiny, **100% offline**, zero-dependency, zero-WebView, **zero-`INTERNET`-p
 
 ## Why It's So Small
 - **Zero Gradle bloat**, **zero AndroidX/Compose**, **zero Kotlin stdlib**, **zero third-party libraries**
-- Pure Java + Android platform SDK (`minSdk 26`, `targetSdk 35`) across just **3 Java files (~1,559 LOC)**
-- Shared engines (`camView`, `playPcm`, `onSensor`, `crud`, `ticker`, `qrBmp`, `code128Bmp`) eliminate boilerplate
-- Compiled directly with `aapt2` + `javac -g:none --release 11` + `d8 --release` + `7z`/`zip -9` (with stored `resources.arsc`) + `zipalign` + ECDSA P-256 `apksigner`
+- Pure Java + Android platform SDK (`minSdk 26`, `targetSdk 35`) across just **3 Java files (1,494 LOC)**
+- Shared engines (`camView`, `playPcm`, `onSensor`, `crud`, `ticker`, `qrBmp`, `code128Bmp`) + indexed dispatch eliminate boilerplate
+- Compiled directly with `aapt2` + `javac -g:none --release 11` + **R8 full-mode shrinking/lambda-merging** (`r8.pro`) + `7z`/`zip -9` (with stored `resources.arsc`) + `zipalign` + ECDSA P-256 `apksigner`
 - **No WebView** and **no `INTERNET` permission** anywhere in the manifest
 
 ## All 64 Offline Apps Included

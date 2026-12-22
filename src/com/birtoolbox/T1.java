@@ -29,7 +29,6 @@ import java.util.*;
 import java.util.zip.*;
 import javax.crypto.*;
 import javax.crypto.spec.*;
-
 class T1 {
     static View phone(MainActivity a, LinearLayout body) {
         LinearLayout c = crd(a); EditText numEt = et(a, "Enter phone number"); numEt.setInputType(InputType.TYPE_CLASS_PHONE); numEt.setTextSize(20);
@@ -62,7 +61,6 @@ class T1 {
             at.play(); at.write(buf, 0, len); try { Thread.sleep(100); at.stop(); at.release(); } catch (Exception ignored) {}
         }).start();
     }
-
     static View messages(MainActivity a, LinearLayout body) {
         EditText to = et(a, "Phone number"); to.setInputType(InputType.TYPE_CLASS_PHONE); EditText msg = et(a, "Message…"); msg.setMinLines(3);
         Button snd = bt(a, "Send SMS", ACC, BG), app = bt(a, "SMS App", CARD2, TXT), inb = bt(a, "Inbox", CARD2, OK);
@@ -83,7 +81,6 @@ class T1 {
         });
         return null;
     }
-
     static View contacts(MainActivity a, LinearLayout body) {
         Button imp = bt(a, "Import Phone", CARD2, ACC), exp = bt(a, "Export .vcf", CARD2, OK);
         body.addView(rowWt(a, new View[]{imp, exp}));
@@ -108,7 +105,6 @@ class T1 {
         });
         return null;
     }
-
     static View mail(MainActivity a, LinearLayout body) {
         Button openEml = bt(a, "Open .eml File", CARD2, ACC); TextView emlTv = mo(a, "", 12, TXT);
         openEml.setOnClickListener(v -> a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 502));
@@ -121,7 +117,6 @@ class T1 {
         }, null);
         return null;
     }
-
     private static final String MC_A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final String[] MC_C = {".-","-...","-.-.","-..",".","..-.","--.","....","..",".---","-.-",".-..","--","-.","---",".--.","--.-",".-.","...","-","..-","...-",".--","-..-","-.--","--..","-----",".----","..---","...--","....-",".....","-....","--...","---..","----."};
     static View morse(MainActivity a, LinearLayout body) {
@@ -147,7 +142,6 @@ class T1 {
         });
         a.addExit(() -> run[0] = false); return null;
     }
-
     static View gallery(MainActivity a, LinearLayout body) {
         if (a.needPerm(Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : "android.permission.READ_EXTERNAL_STORAGE", 50)) return null;
         Button pick = bt(a, "Open Photo Picker", ACC, BG); GridLayout g = new GridLayout(a); g.setColumnCount(3);
@@ -178,7 +172,6 @@ class T1 {
         });
     }
     private static Bitmap flt(Bitmap s, float[] m) { Bitmap o = Bitmap.createBitmap(s.getWidth(), s.getHeight(), Bitmap.Config.ARGB_8888); Paint p = new Paint(); p.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(m))); new Canvas(o).drawBitmap(s, 0, 0, p); return o; }
-
     static View music(MainActivity a, LinearLayout body) { return audioApp(a, body, false); }
     static View podcasts(MainActivity a, LinearLayout body) { return audioApp(a, body, true); }
     private static View audioApp(MainActivity a, LinearLayout body, boolean pod) {
@@ -214,7 +207,6 @@ class T1 {
         }
         a.addExit(() -> { if (mp[0] != null) { try { mp[0].release(); } catch (Exception ignored) {} mp[0] = null; } }); return null;
     }
-
     static View video(MainActivity a, LinearLayout body) {
         LinearLayout w = col(a, 8); w.setPadding(a.dp(8), a.dp(8), a.dp(8), a.dp(8));
         Button pick = bt(a, "Open Video File", ACC, BG); VideoView vv = new VideoView(a); MediaController mc = new MediaController(a); vv.setMediaController(mc); mc.setAnchorView(vv);
@@ -223,7 +215,6 @@ class T1 {
         pick.setOnClickListener(v -> a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), 521));
         a.addExit(vv::stopPlayback); return w;
     }
-
     static View recorder(MainActivity a, LinearLayout body) {
         if (a.needPerm("android.permission.RECORD_AUDIO", 40)) return null;
         File dir = new File(a.getFilesDir(), "recordings"); dir.mkdirs();
@@ -250,7 +241,6 @@ class T1 {
         });
         ref[0].run(); a.addExit(() -> { try { if (mr[0] != null) { mr[0].stop(); mr[0].release(); } } catch (Exception ignored) {} try { if (mp[0] != null) mp[0].release(); } catch (Exception ignored) {} }); return null;
     }
-
     static View books(MainActivity a, LinearLayout body) {
         LinearLayout w = col(a, 6); w.setPadding(a.dp(6), a.dp(6), a.dp(6), a.dp(6));
         Button open = bt(a, "Open PDF/EPUB/TXT", ACC, BG), prev = bt(a, "◀", CARD2, TXT), next = bt(a, "▶", CARD2, TXT);
@@ -292,7 +282,6 @@ class T1 {
         next.setOnClickListener(v -> { int mx = ren[0] != null ? ren[0].getPageCount() : chaps.size(); if (idx[0] < mx - 1) { idx[0]++; show.run(); } });
         a.addExit(close); return w;
     }
-
     static View paint(MainActivity a, LinearLayout body) {
         LinearLayout w = col(a, 6); w.setPadding(a.dp(6), a.dp(6), a.dp(6), a.dp(6));
         List<Path> ps = new ArrayList<>(); List<Integer> cs = new ArrayList<>(); List<Float> ws = new ArrayList<>();
@@ -311,7 +300,6 @@ class T1 {
         sv.setOnClickListener(v -> { try { Bitmap b = Bitmap.createBitmap(cv.getWidth(), cv.getHeight(), Bitmap.Config.ARGB_8888); cv.draw(new Canvas(b)); ByteArrayOutputStream bos = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.PNG, 95, bos); String fn = "DRAW_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".png"; saveMedia(a, fn, "image/png", Environment.DIRECTORY_PICTURES + "/BirToolbox", MediaStore.Images.Media.EXTERNAL_CONTENT_URI, bos.toByteArray()); a.toast("Saved " + fn); } catch (Exception e) { a.toast("Err"); } });
         return addAll(w, pal, rowWt(a, new View[]{un, cl, sv}));
     }
-
     static View screenRec(MainActivity a, LinearLayout body) {
         Button btn = bt(a, "● Start Screen Recording", ERR, TXT); TextView st = mo(a, "Saves MP4 to Movies/BirToolbox", 12, MUT);
         body.addView(addAll(crd(a), btn, st));
@@ -345,7 +333,6 @@ class T1 {
         btn.setOnClickListener(v -> { if (mp[0] == null) { if (Build.VERSION.SDK_INT >= 33) a.needPerm("android.permission.POST_NOTIFICATIONS", 542); a.startActivityForResult(mpm.createScreenCaptureIntent(), 541); } else stopRec.run(); });
         a.addExit(stopRec); return null;
     }
-
     static View sounds(MainActivity a, LinearLayout body) {
         boolean[] nRun = {false}, tRun = {false}, mRun = {false}; int[] nType = {0}, freq = {440}, bpm = {120};
         double[] brown = {0}, p0 = {0}, p1 = {0}, p2 = {0}, ph = {0}; Random rnd = new Random();
@@ -378,7 +365,6 @@ class T1 {
             addAll(crd(a), tv(a, "Metronome", 15, ACC, true), bpmTv, sld(a, 220, 120, p -> { bpm[0] = Math.max(30, p); bpmTv.setText(bpm[0] + " BPM"); }), mb));
         a.addExit(() -> { nRun[0] = false; tRun[0] = false; mRun[0] = false; }); return null;
     }
-
     static View notes(MainActivity a, LinearLayout body) {
         EditText ti = et(a, "Title"), et = et(a, "Note…"); et.setMinLines(4);
         Button sv = bt(a, "Save", ACC, BG), cp = bt(a, "Copy", CARD2, TXT), nw = bt(a, "New", CARD2, TXT);
@@ -396,7 +382,6 @@ class T1 {
         sv.setOnClickListener(v -> { String t = ti.getText().toString().trim(), b = et.getText().toString(); if (t.isEmpty() && b.trim().isEmpty()) return; a.sp("notes_v2").edit().putString(ek[0] != null ? ek[0] : String.valueOf(System.currentTimeMillis()), t + "\n" + b).apply(); ek[0] = null; ti.setText(""); et.setText(""); ren[0].run(); });
         cp.setOnClickListener(v -> copy(a, et.getText().toString())); nw.setOnClickListener(v -> { ek[0] = null; ti.setText(""); et.setText(""); }); ren[0].run(); return null;
     }
-
     static View reminders(MainActivity a, LinearLayout body) {
         LinearLayout ar = row(a, 6), list = col(a, 4); EditText et = et(a, "Task / Reminder"); Button add = bt(a, "+", ACC, BG);
         ar.addView(et, wt(1)); ar.addView(add, lp(a.dp(46), -2)); body.addView(addAll(crd(a), ar, list));
@@ -415,12 +400,10 @@ class T1 {
         add.setOnClickListener(v -> { String t = et.getText().toString().trim().replace("\n", " "); if (t.isEmpty()) return; String cur = a.sp("todo").getString("items", ""); a.sp("todo").edit().putString("items", (cur.isEmpty() ? "" : cur + "\n") + "0|" + t).apply(); et.setText(""); ren[0].run(); });
         ren[0].run(); return null;
     }
-
     static View journal(MainActivity a, LinearLayout body) {
         crud(a, body, "journal", new String[]{"Mood (😊 😐 😔 🔥 😴)", "Entry (" + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date()) + ")"}, true, (p, c) -> addAll(c, tv(a, p[0].isEmpty() ? "📝" : p[0], 14, ACC, true), tv(a, p.length > 1 ? p[1] : "", 13, TXT, false)), null);
         return null;
     }
-
     static View calendar(MainActivity a, LinearLayout body) {
         CalendarView cv = new CalendarView(a); String[] key = {new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date())};
         TextView hdr = tv(a, "Events: " + key[0], 14, ACC, true); EditText ev = et(a, "Event / reminder…"); ev.setMinLines(3); ev.setText(a.sp("cal").getString(key[0], ""));
@@ -429,7 +412,6 @@ class T1 {
         sv.setOnClickListener(v -> { a.sp("cal").edit().putString(key[0], ev.getText().toString()).apply(); a.toast("Saved"); });
         body.addView(addAll(crd(a), cv, hdr, ev, sv)); return null;
     }
-
     static View files(MainActivity a, LinearLayout body) {
         File[] cur = {a.getExternalFilesDir(null) != null ? a.getExternalFilesDir(null) : a.getFilesDir()};
         TextView pTv = mo(a, "", 11, ACC); LinearLayout list = col(a, 4);
@@ -469,7 +451,6 @@ class T1 {
             while ((e = z.getNextEntry()) != null) { File f = new File(out, e.getName()); if (!f.getCanonicalPath().startsWith(base)) throw new SecurityException(); if (e.isDirectory()) f.mkdirs(); else { if (f.getParentFile() != null) f.getParentFile().mkdirs(); try (FileOutputStream fos = new FileOutputStream(f)) { int n; while ((n = z.read(b)) > 0) fos.write(b, 0, n); } } }
         }
     }
-
     static View passwords(MainActivity a, LinearLayout body) {
         SecureRandom sr = new SecureRandom(); TextView out = mo(a, "Tap Generate", 17, TXT), lenL = tv(a, "Length: 16", 12, MUT, false);
         SeekBar lb = sld(a, 40, 16, p -> lenL.setText("Length: " + Math.max(4, p))); CheckBox sym = new CheckBox(a); sym.setText("Symbols"); sym.setChecked(true); sym.setTextColor(TXT);
@@ -505,7 +486,6 @@ class T1 {
         Mac mac = Mac.getInstance("HmacSHA1"); mac.init(new SecretKeySpec(bos.toByteArray(), "HmacSHA1")); byte[] h = mac.doFinal(msg); int off = h[h.length - 1] & 0xF;
         return String.format(Locale.US, "%06d", (((h[off] & 0x7F) << 24) | ((h[off + 1] & 0xFF) << 16) | ((h[off + 2] & 0xFF) << 8) | (h[off + 3] & 0xFF)) % 1_000_000);
     }
-
     private static final String[] LANGS = {"English","Türkçe","Español","Français","Deutsch","العربية","中文","日本語"};
     private static final String[][] PHR = {
         {"Hello","Merhaba","Hola","Bonjour","Hallo","مرحبا","你好","こんにちは"},{"Thank you","Teşekkürler","Gracias","Merci","Danke","شكرا","谢谢","ありがとう"},
@@ -524,7 +504,6 @@ class T1 {
         crud(a, body, "dict", new String[]{"Word / Phrase", "Translation"}, true, (p, card) -> card.addView(tv(a, p[0] + " → " + (p.length > 1 ? p[1] : ""), 14, TXT, true)), null);
         a.addExit(() -> { tts[0].stop(); tts[0].shutdown(); }); return null;
     }
-
     static View tts(MainActivity a, LinearLayout body) {
         EditText et = et(a, "Text to speak offline…"); et.setMinLines(4); TextView rl = tv(a, "Speed: 1.0×", 12, MUT, false);
         SeekBar rate = sld(a, 20, 10, p -> rl.setText(String.format(Locale.US, "Speed: %.1f×", Math.max(0.4f, p / 10f))));
@@ -534,7 +513,6 @@ class T1 {
         body.addView(addAll(crd(a), et, rl, rate, rowWt(a, new View[]{sp, st})));
         a.addExit(() -> { t[0].stop(); t[0].shutdown(); }); return null;
     }
-
     static View textTools(MainActivity a, LinearLayout body) {
         EditText in = et(a, "Input text…"); in.setMinLines(3); TextView stats = mo(a, "0 chars · 0 words", 11, MUT), out = mo(a, "", 13, TXT); out.setTextIsSelectable(true);
         in.addTextChangedListener(new SW(s -> stats.setText(s.length() + " chars · " + (s.trim().isEmpty() ? 0 : s.trim().split("\\s+").length) + " words · " + s.split("\n", -1).length + " lines")));

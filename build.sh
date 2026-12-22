@@ -30,22 +30,42 @@ mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/res_compiled" "$OUT/dex" "$OUT/apk_dir"
   --min-sdk-version 26 \
   --target-sdk-version 35
 
-# 2. Compile Java sources without debug tables for minimal dex size
+# 2. Compile Java sources without debug tables
 find src "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -g:none --release 11 -Xlint:deprecation -classpath "$ANDROID_JAR" -d "$OUT/obj" @"$OUT/sources.txt"
 
-# 3. Dex (release mode, optimized & shrunk)
+# 3. Dex with R8 full-mode shrinking/lambda-merging when available, else d8
 CLASS_FILES=$(find "$OUT/obj" -name '*.class')
-"$BUILD_TOOLS/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" $CLASS_FILES
+R8_JAR=""
+if [[ -f "$BUILD_TOOLS/lib/d8.jar" ]] && javap -cp "$BUILD_TOOLS/lib/d8.jar" com.android.tools.r8.R8 >/dev/null 2>&1; then
+  R8_JAR="$BUILD_TOOLS/lib/d8.jar"
+elif [[ -f "r8.jar" ]]; then
+  R8_JAR="r8.jar"
+fi
+
+if [[ -n "$R8_JAR" ]] && [[ -f "r8.pro" ]]; then
+  echo "DEX compiler: R8 ($R8_JAR)"
+  java -cp "$R8_JAR" com.android.tools.r8.R8 \
+    --release --min-api 26 \
+    --lib "$ANDROID_JAR" \
+    --pg-conf r8.pro \
+    --output "$OUT/dex" \
+    $CLASS_FILES
+else
+  echo "DEX compiler: d8"
+  "$BUILD_TOOLS/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$OUT/dex" $CLASS_FILES
+fi
 
 # 4. Re-pack APK with uncompressed resources.arsc (required API 30+) and max deflate on everything else
 (cd "$OUT/apk_dir" && unzip -q ../base.apk)
 cp "$OUT/dex/classes.dex" "$OUT/apk_dir/"
 rm -f "$OUT/packed.apk"
 if command -v 7z >/dev/null 2>&1; then
+  echo "Packer: 7z (mx=9, mfb=258, mpass=15)"
   (cd "$OUT/apk_dir" && 7z a -tzip -mx=0 ../packed.apk resources.arsc >/dev/null && \
     7z a -tzip -mx=9 -mfb=258 -mpass=15 ../packed.apk AndroidManifest.xml classes.dex res >/dev/null)
 else
+  echo "Packer: zip -9"
   (cd "$OUT/apk_dir" && zip -0 -X -q ../packed.apk resources.arsc && \
     zip -9 -X -q -r ../packed.apk AndroidManifest.xml classes.dex res)
 fi

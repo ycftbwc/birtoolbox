@@ -17,13 +17,17 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Ensure Android SDK platform & build-tools
+      - name: Ensure Android SDK platform, build-tools & R8
         run: |
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           echo "ANDROID_HOME=$SDK"
           ls "$SDK/platforms" "$SDK/build-tools" || true
           if [ ! -d "$SDK/platforms/android-35" ] && [ ! -d "$SDK/platforms/android-34" ]; then
             yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          BUILD_TOOLS="$(ls -d "$SDK"/build-tools/* | sort -V | tail -n1)"
+          if ! javap -cp "$BUILD_TOOLS/lib/d8.jar" com.android.tools.r8.R8 >/dev/null 2>&1; then
+            curl -fsSL -o r8.jar "https://storage.googleapis.com/r8-releases/raw/8.7.18/r8.jar"
           fi
 
       - name: Build & sign ultra-tiny APK
