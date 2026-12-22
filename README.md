@@ -1,23 +1,25 @@
-# BirToolbox v2.0
+# BirToolbox v3.0
 
-Ultra-tiny, **100% offline**, zero-dependency, zero-WebView Android toolbox packing **42 native smartphone apps & utilities** — designed so that if you strip every preinstalled app off a phone, you won't miss anything.
+Ultra-tiny, **100% offline**, zero-dependency, zero-WebView, **zero-`INTERNET`-permission** Android toolbox packing **64 native smartphone apps & utilities** — designed so if you wipe every preinstalled app off an iPhone, Samsung Galaxy, Xiaomi, or Google Pixel, you won't miss a single thing.
 
 ## Why It's So Small
 - **Zero Gradle bloat**, **zero AndroidX/Compose**, **zero Kotlin stdlib**, **zero third-party libraries**
-- Pure Java + Android platform SDK (`minSdk 26`, `targetSdk 35`) with Android 15/16 edge-to-edge `WindowInsets`
-- Compiled directly with `aapt2` + `javac --release 11` + `d8 --release` + `zip -9` + `zipalign` + `apksigner`
-- **No WebView** anywhere in the app — every UI screen, camera capture, PDF page, and sensor dial is native Android
+- Pure Java + Android platform SDK (`minSdk 26`, `targetSdk 35`) across just **3 Java files (~1,559 LOC)**
+- Shared engines (`camView`, `playPcm`, `onSensor`, `crud`, `ticker`, `qrBmp`, `code128Bmp`) eliminate boilerplate
+- Compiled directly with `aapt2` + `javac -g:none --release 11` + `d8 --release` + `7z`/`zip -9` (with stored `resources.arsc`) + `zipalign` + ECDSA P-256 `apksigner`
+- **No WebView** and **no `INTERNET` permission** anywhere in the manifest
 
-## Apps & Tools Included (42 Offline Utilities)
-| Category | Tools |
+## All 64 Offline Apps Included
+| Category | Apps |
 |---|---|
-| **Core Phone Apps** | **Camera** (photo capture JPEG -> `DCIM/BirToolbox`, flip, torch, zoom), **Gallery** (`MediaStore` grid, fullscreen, rotate, B&W scan), **Contacts** (CRUD, search, dial/SMS), **Music Player** (`MediaStore` + seekbar + file picker), **Video Player** (native `VideoView` + controls), **PDF Reader** (native `PdfRenderer`), **Paint / Whiteboard** (colors, undo, eraser, save PNG), **Safety / ICE** (Medical ID + emergency dial + siren), **Read Aloud (TTS)** (offline `TextToSpeech` + speed) |
-| **Math & Finance** | Scientific/Basic Calculator (parser + history), Unit Converter (9 categories), Number Base Converter (`DEC`/`HEX`/`OCT`/`BIN`), Finance (Tip/Split, Discount, Loan EMI), BMI & Age/Date Diff, Random/Coin/Dice |
-| **Time & Date** | World Clock (9 timezones), Alarms (`AlarmManager` + Notification + Ringtone + Vibrate), Stopwatch (laps), Countdown Timer / Pomodoro, Offline Calendar with per-date notes |
-| **Productivity & Security** | Multi-Note Manager (titled notes, create/edit/delete), Checklist/Todo, Password Generator + **AES-256-GCM PBKDF2 Vault**, Text Tools (case, Base64, SHA-256, MD5) |
-| **Sensors & Measure** | Compass dial, Bubble Level & Protractor, Calibrated Screen Ruler (`mm`/`cm`/`in`), Sound/dB Meter, Light/Lux Meter, Metal Detector (`µT`), Step Counter, Barometer/Altimeter |
-| **Optics & Light** | Flashlight + SOS Morse + Screen Light, Camera2 Magnifier (1×–4× zoom), Front Mirror, **Doc Scanner** (B&W high-contrast capture), RGB/HEX Color Picker, **Pure-Java QR Generator** (V1–V4 Byte mode, EC-L) |
-| **Audio, Files & System** | Voice Recorder (AAC/M4A record/play/delete), Sine Tone Generator & BPM Metronome, File Manager (New Folder, Delete, Inline Text Editor, built-in image viewer, ZIP & zip-slip-safe unzip), Device/Battery/Sensor Info |
+| **Comm (5)** | **Phone** (DTMF dialpad, call, call log), **Messages** (SMS send & inbox), **Contacts** (CRUD, import phone contacts, `.vcf` export), **Mail** (offline drafts, `.eml` viewer, `mailto:`), **Morse** (text↔Morse + flashlight/beep/vibrate TX) |
+| **Media (10)** | **Camera** (JPEG photo + MP4 video, flip, torch, zoom), **Gallery** (grid, Rotate, B&W, Sepia, Invert, Save PNG), **Music**, **Video**, **Podcasts** (`0.75×–2.0×` speed, `−15s/+30s`, resume), **Recorder** (AAC/M4A), **Books/PDF** (PDF + EPUB + TXT/MD), **Paint** (save PNG), **Screen Rec** (`MediaProjection` MP4), **Sounds** (White/Pink/Brown Noise, Sine Tone, Metronome) |
+| **Work (9)** | **Notes** (multi-note), **Reminders** (checklist), **Journal** (mood diary), **Calendar** (per-date events), **Files** (browse, `+Dir`, text editor, image viewer, ZIP/Unzip), **Passwords** (Generator + **AES-256-GCM Vault** + **RFC 6238 TOTP 2FA**), **Translate** (8-language phrasebook + custom dict + TTS), **Read Aloud (TTS)**, **Text Tools** (stats, case, Base64, URL, SHA-256, MD5) |
+| **Clock (4)** | **World Clock** (9 zones), **Alarms** (`AlarmManager` + Notification + Ringtone + Vibrate), **Stopwatch** (laps), **Timer** (Pomodoro presets + custom) |
+| **Finance (7)** | **Calculator** (scientific expression parser + history), **Units** (9 categories), **Currency** (offline FX with editable rates), **Finance** (Tip/Split, Discount, Loan EMI), **Wallet** (offline passes -> QR + Code 128B barcode), **Portfolio** (P&L + expenses), **Bases/RNG** (`DEC`/`HEX`/`OCT`/`BIN` + Coin/Dice) |
+| **Nav (10)** | **Maps/GPS** (Lat/Lon, Speedometer, Parked Car, Waypoint Bearing, Breadcrumb Plotter), **Weather** (Barometer Zambretti forecast, NOAA Sunrise/Sunset/Moon, Dew Point), **Compass**, **Level/Trig** (2-axis bubble + height/distance estimator), **Ruler** (`cm`/`in`), **Altimeter**, **dB Meter**, **Lux Meter**, **Metal Detector**, **Sensor Lab** (Proximity, Gyro, Gravity, Linear Accel) |
+| **Health (6)** | **Heart Rate** (rear camera + LED PPG BPM), **Health Hub** (Steps, Water tracker, Meds, BMI), **Workout** (HIIT/Tabata interval timer), **Breathe** (animated Box 4-4-4-4), **Safety/ICE** (Medical ID + ICE dial + Siren), **Find My** (offline BLE RSSI distance radar) |
+| **Tools (13)** | **Doc Scan** (B&W PNG), **Magnifier** (1×–4×), **Mirror** (front cam), **Code Scan** (1D Code 39 camera scanner), **Flashlight** (Torch + SOS + Screen Light), **QR/Barcode** (V1–V4 QR + Code 128B), **Color Pick** (RGB/HEX), **IR Remote** (`ConsumerIrManager` NEC 38 kHz), **NFC Reader** (UID/Tech/NDEF), **Controls** (Brightness/Volumes/Settings), **Device Care** (Diagnostics, Large Files, App Manager), **Shortcuts** (Night/Study/Emergency modes + custom routines), **LAN & Tips** (Wi-Fi/LAN info + offline reference) |
 
 ## Building
 All builds run in GitHub Actions (`.github/workflows/build.yml`). Push to `main` or trigger **workflow_dispatch** to build and download `birtoolbox-apk`.
