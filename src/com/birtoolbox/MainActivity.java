@@ -2,6 +2,7 @@ package com.birtoolbox;
 
 import android.app.*;
 import android.content.*;
+import android.content.ClipboardManager;
 import android.content.pm.*;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
