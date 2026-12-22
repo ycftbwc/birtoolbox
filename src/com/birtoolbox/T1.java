@@ -17,6 +17,7 @@ import android.speech.tts.TextToSpeech;
 import android.telephony.SmsManager;
 import android.text.*;
 import android.util.*;
+import android.util.Base64;
 import android.view.*;
 import android.widget.*;
 import java.io.*;

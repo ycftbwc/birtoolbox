@@ -4,6 +4,7 @@ import static com.birtoolbox.MainActivity.*;
 import android.app.*;
 import android.bluetooth.*;
 import android.bluetooth.le.*;
+import android.bluetooth.le.ScanResult;
 import android.content.*;
 import android.content.pm.*;
 import android.graphics.*;
